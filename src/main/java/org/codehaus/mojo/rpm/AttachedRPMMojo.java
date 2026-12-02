@@ -20,7 +20,6 @@ package org.codehaus.mojo.rpm;
  */
 
 import javax.inject.Inject;
-import javax.inject.Named;
 
 import java.io.File;
 
@@ -29,8 +28,8 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProjectHelper;
+import org.apache.maven.settings.crypto.SettingsDecrypter;
 import org.apache.maven.shared.filtering.MavenFileFilter;
-import org.sonatype.plexus.components.sec.dispatcher.SecDispatcher;
 
 /**
  * Construct the RPM file and attaches it as a secondary artifact.
@@ -56,9 +55,9 @@ public class AttachedRPMMojo extends AbstractRPMMojo {
     @Inject
     public AttachedRPMMojo(
             MavenFileFilter mavenFileFilter,
-            @Named("mng-4384") SecDispatcher securityDispatcher,
+            SettingsDecrypter settingsDecrypter,
             MavenProjectHelper mavenProjectHelper) {
-        super(mavenFileFilter, securityDispatcher);
+        super(mavenFileFilter, settingsDecrypter);
         this.mavenProjectHelper = mavenProjectHelper;
     }
 

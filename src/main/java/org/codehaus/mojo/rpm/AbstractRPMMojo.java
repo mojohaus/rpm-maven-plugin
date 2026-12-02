@@ -55,13 +55,15 @@ import org.apache.maven.project.MavenProjectHelper;
 import org.apache.maven.project.artifact.ProjectArtifact;
 import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
+import org.apache.maven.settings.building.SettingsProblem;
+import org.apache.maven.settings.crypto.DefaultSettingsDecryptionRequest;
+import org.apache.maven.settings.crypto.SettingsDecrypter;
+import org.apache.maven.settings.crypto.SettingsDecryptionResult;
 import org.apache.maven.shared.filtering.FilterWrapper;
 import org.apache.maven.shared.filtering.MavenFileFilter;
 import org.apache.maven.shared.filtering.MavenFilteringException;
 import org.apache.maven.shared.filtering.MavenResourcesExecution;
 import org.codehaus.mojo.rpm.VersionHelper.RPMVersionableMojo;
-import org.sonatype.plexus.components.sec.dispatcher.SecDispatcher;
-import org.sonatype.plexus.components.sec.dispatcher.SecDispatcherException;
 
 /**
  * Abstract base class for building RPMs.
@@ -76,11 +78,11 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
      * Creates the mojo with its injected collaborators.
      *
      * @param mavenFileFilter the default file filter
-     * @param securityDispatcher the security dispatcher used to decrypt server passphrases
+     * @param settingsDecrypter Maven's decrypter for the passphrase of a server
      */
-    protected AbstractRPMMojo(MavenFileFilter mavenFileFilter, SecDispatcher securityDispatcher) {
+    protected AbstractRPMMojo(MavenFileFilter mavenFileFilter, SettingsDecrypter settingsDecrypter) {
         this.mavenFileFilter = mavenFileFilter;
-        this.securityDispatcher = securityDispatcher;
+        this.settingsDecrypter = settingsDecrypter;
     }
 
     /**
@@ -746,12 +748,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
      */
     private final MavenFileFilter mavenFileFilter;
 
-    /**
-     * Maven Security Dispatcher
-     *
-     * @since 2.1.2
-     */
-    private final SecDispatcher securityDispatcher;
+    private final SettingsDecrypter settingsDecrypter;
 
     /**
      * Current user system settings for use in Maven.
@@ -1863,18 +1860,21 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
      *
      * @throws MojoFailureException
      */
-    private void loadGpgPassphrase() throws MojoFailureException {
+    void loadGpgPassphrase() throws MojoFailureException {
         if (this.keyPassphrase == null && passphraseServerId != null) {
             Server server = this.settings.getServer(passphraseServerId);
 
             if (server != null) {
                 if (server.getPassphrase() != null) {
-                    try {
-                        this.keyPassphrase = new Passphrase();
-                        this.keyPassphrase.setPassphrase(securityDispatcher.decrypt(server.getPassphrase()));
-                    } catch (SecDispatcherException e) {
-                        throw new MojoFailureException("Unable to decrypt gpg password", e);
+                    SettingsDecryptionResult result =
+                            settingsDecrypter.decrypt(new DefaultSettingsDecryptionRequest(server));
+                    if (!result.getProblems().isEmpty()) {
+                        SettingsProblem problem = result.getProblems().get(0);
+                        throw new MojoFailureException(
+                                "Unable to decrypt gpg password: " + problem.getMessage(), problem.getException());
                     }
+                    this.keyPassphrase = new Passphrase();
+                    this.keyPassphrase.setPassphrase(result.getServer().getPassphrase());
                 }
             }
         }
