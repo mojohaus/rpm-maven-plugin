@@ -36,6 +36,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -59,8 +60,6 @@ import org.apache.maven.shared.filtering.MavenFileFilter;
 import org.apache.maven.shared.filtering.MavenFilteringException;
 import org.apache.maven.shared.filtering.MavenResourcesExecution;
 import org.codehaus.mojo.rpm.VersionHelper.RPMVersionableMojo;
-import org.codehaus.plexus.util.FileUtils;
-import org.codehaus.plexus.util.Os;
 import org.sonatype.plexus.components.sec.dispatcher.SecDispatcher;
 import org.sonatype.plexus.components.sec.dispatcher.SecDispatcherException;
 
@@ -164,8 +163,8 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
     private String targetArch;
 
     /**
-     * The target os for building the RPM. By default, this will be populated to <a
-     * href="https://codehaus-plexus.github.io/plexus-utils/apidocs/org/codehaus/plexus/util/Os.html#OS_NAME">Os.OS_NAME</a>.
+     * The target os for building the RPM. By default, this will be populated to the lower-case value of the
+     * {@code os.name} system property.
      * <p>
      * This can be used in conjunction with <a href="source-params.html#targetOSName">Source targetOSName</a> to flex
      * the contents of the rpm based on operating system.
@@ -930,7 +929,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
     private void makeSecondCopy() throws MojoFailureException {
         try {
             this.getLog().info("Copy " + this.getRPMFile() + " to " + copyTo);
-            FileUtils.copyFile(this.getRPMFile(), copyTo);
+            FileHelper.copyFile(this.getRPMFile(), copyTo);
         } catch (IOException e) {
             throw new MojoFailureException("Unable to copy file");
         }
@@ -1011,7 +1010,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
                 getLog().info("Directory " + dir.getAbsolutePath() + " already exists. Deleting all contents.");
 
                 try {
-                    FileUtils.cleanDirectory(dir);
+                    FileHelper.cleanDirectory(dir);
                 } catch (IOException e) {
                     throw new MojoExecutionException("Unable to clear directory: " + dir.getName(), e);
                 }
@@ -1075,7 +1074,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
 
         // provide default targetOS if value not given
         if (targetOS == null || targetOS.length() == 0) {
-            targetOS = Os.OS_NAME;
+            targetOS = System.getProperty("os.name").toLowerCase(Locale.US);
         }
         log.debug("targetOS = " + targetOS);
 
@@ -1823,7 +1822,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
     }
 
     /**
-     * Returns the {@link FileUtils.FilterWrapper wrappers} to use for filtering resources.
+     * Returns the {@link FilterWrapper wrappers} to use for filtering resources.
      *
      * @return Returns the {@code FilterWrapper}s to use for filtering resources.
      */

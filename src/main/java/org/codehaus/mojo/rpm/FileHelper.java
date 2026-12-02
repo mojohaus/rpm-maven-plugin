@@ -21,8 +21,12 @@ package org.codehaus.mojo.rpm;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -42,7 +46,6 @@ import org.apache.maven.plugin.logging.Log;
 import org.codehaus.plexus.archiver.ArchiveEntry;
 import org.codehaus.plexus.archiver.ResourceIterator;
 import org.codehaus.plexus.archiver.util.DefaultFileSet;
-import org.codehaus.plexus.util.StringUtils;
 
 /**
  * Utility to interact with files (source, dependencies, artifacts, etc.).
@@ -572,14 +575,62 @@ final class FileHelper {
     public static String toUnixPath(String path) {
         path = path == null || path.isEmpty() ? path : path.replace("\\", "/");
 
-        String[] tokens = StringUtils.split(path, ":");
+        List<String> tokens = new ArrayList<>(2);
+        if (path != null) {
+            for (String token : path.split(":")) {
+                if (!token.isEmpty()) {
+                    tokens.add(token);
+                }
+            }
+        }
 
-        if (tokens.length == 2 && tokens[0].length() == 1) {
+        if (tokens.size() == 2 && tokens.get(0).length() == 1) {
             StringBuilder buffer = new StringBuilder();
-            buffer.append("/cygdrive/").append(tokens[0]).append(tokens[1]);
+            buffer.append("/cygdrive/").append(tokens.get(0)).append(tokens.get(1));
             path = buffer.toString();
         }
 
         return path;
+    }
+
+    /**
+     * Copies a file, creating the missing parent directories of the target and replacing an existing target.
+     *
+     * @param from the file to copy
+     * @param to the target file
+     * @throws IOException if the copy fails
+     */
+    static void copyFile(File from, File to) throws IOException {
+        Path target = to.toPath().toAbsolutePath();
+        Files.createDirectories(target.getParent());
+        Files.copy(from.toPath(), target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+    }
+
+    /**
+     * Deletes everything inside a directory, but not the directory itself. Symbolic links are removed, not followed.
+     *
+     * @param directory the directory to empty
+     * @throws IOException if a file cannot be deleted
+     */
+    static void cleanDirectory(File directory) throws IOException {
+        final Path root = directory.toPath();
+        Files.walkFileTree(root, new SimpleFileVisitor<Path>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                Files.delete(file);
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+                if (exc != null) {
+                    throw exc;
+                }
+                if (!dir.equals(root)) {
+                    Files.delete(dir);
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
     }
 }
