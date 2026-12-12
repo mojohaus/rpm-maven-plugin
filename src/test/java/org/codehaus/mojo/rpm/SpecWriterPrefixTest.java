@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class SpecWriterPrefixTest {
         set(mojo, "rpmBuildroot", new File("target/buildroot"));
         set(mojo, "buildroot", new File("target/tmp-buildroot"));
         set(mojo, "prefix", "/tmp");
-        set(mojo, "prefixes", new java.util.ArrayList<>(Collections.singletonList("/opt")));
+        set(mojo, "prefixes", new ArrayList<>(Collections.singletonList("/opt")));
         mojo.addPrefixToPrefixes();
         StringWriter out = new StringWriter();
         try (PrintWriter spec = new PrintWriter(out)) {

@@ -22,6 +22,7 @@ package org.codehaus.mojo.rpm;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.codehaus.plexus.util.cli.Commandline;
@@ -70,6 +71,6 @@ class RpmbuildArgsTest {
 
         assertEquals("demo.spec", args.get(args.size() - 1));
         assertEquals("_srcrpmdir %{_topdir}/SRPMS", args.get(args.size() - 2));
-        assertEquals(args, arguments(java.util.Collections.<String>emptyList()));
+        assertEquals(args, arguments(Collections.<String>emptyList()));
     }
 }

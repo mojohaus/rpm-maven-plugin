@@ -23,6 +23,7 @@ import java.io.File;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
+import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +39,7 @@ class SpecWriterGhostTest {
         set(mojo, "release", "1");
         set(mojo, "rpmBuildroot", new File("target/buildroot"));
         set(mojo, "buildroot", new File("target/tmp-buildroot"));
-        set(mojo, "mappings", java.util.Arrays.asList(mappings));
+        set(mojo, "mappings", Arrays.asList(mappings));
         StringWriter out = new StringWriter();
         try (PrintWriter spec = new PrintWriter(out)) {
             new SpecWriter(mojo, spec).writeSpecFile();

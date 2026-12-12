@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
@@ -103,7 +104,7 @@ class FileHelperTest {
 
         FileHelper.cleanDirectory(dir.toFile());
 
-        assertFalse(Files.exists(dir.resolve("link"), java.nio.file.LinkOption.NOFOLLOW_LINKS));
+        assertFalse(Files.exists(dir.resolve("link"), LinkOption.NOFOLLOW_LINKS));
         assertTrue(Files.exists(keep));
     }
 }
