@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -154,7 +155,7 @@ class SpecWriterMappingsTest {
                 files.add(line);
             }
         }
-        Collections.sort(files);
+        files.sort(Comparator.naturalOrder());
         return files;
     }
 
@@ -171,7 +172,7 @@ class SpecWriterMappingsTest {
 
     private static List<String> sorted(String... lines) {
         List<String> list = new ArrayList<>(Arrays.asList(lines));
-        Collections.sort(list);
+        list.sort(Comparator.naturalOrder());
         return list;
     }
 
