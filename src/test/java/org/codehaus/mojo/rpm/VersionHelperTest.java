@@ -19,6 +19,7 @@ package org.codehaus.mojo.rpm;
  * under the License.
  */
 
+import java.lang.reflect.Field;
 import java.util.Date;
 
 import org.apache.maven.plugin.AbstractMojo;
@@ -118,7 +119,7 @@ class VersionHelperTest {
         assertFalse(new RPMMojo(null, null).isNumericModifierAsRelease());
         assertFalse(new VersionMojo().isNumericModifierAsRelease());
 
-        java.lang.reflect.Field field = VersionMojo.class.getDeclaredField("numericModifierAsRelease");
+        Field field = VersionMojo.class.getDeclaredField("numericModifierAsRelease");
         field.setAccessible(true);
         VersionMojo mojo = new VersionMojo();
         field.set(mojo, true);
