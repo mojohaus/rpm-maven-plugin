@@ -280,9 +280,6 @@
                 <setupInclude>sample-lib/pom.xml</setupInclude>
               </setupIncludes>
               <!-- <pomIncludes> <pomInclude>rpm-sign*/pom.xml</pomInclude> </pomIncludes> -->
-              <pomExcludes>
-                <pomExclude>rpm-dirmode/pom.xml</pomExclude>
-              </pomExcludes>
               <goals>
                 <goal>clean</goal>
                 <goal>install</goal>

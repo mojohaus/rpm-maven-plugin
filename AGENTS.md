@@ -45,7 +45,6 @@ what the code and the POMs do not make obvious.
   ```shell
   mvn -B -P run-its verify -Dinvoker.test=rpm-1,rpm-source
   ```
-- `rpm-dirmode` is excluded in the `run-its` profile (`pomExcludes`).
 - Write `verify.groovy` so that its last expression is `true`: the existing scripts end with
   `return true`. Invoker fails a script whose last expression is anything other than `true` or
   `null`. Most scripts check files with `assert`; a few throw `AssertionError` from a helper.
