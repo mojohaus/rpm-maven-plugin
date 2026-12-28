@@ -928,7 +928,7 @@ public abstract class AbstractRPMMojo extends AbstractMojo implements RPMVersion
             this.getLog().info("Copy " + this.getRPMFile() + " to " + copyTo);
             FileHelper.copyFile(this.getRPMFile(), copyTo);
         } catch (IOException e) {
-            throw new MojoFailureException("Unable to copy file");
+            throw new MojoFailureException("Unable to copy file", e);
         }
     }
 
