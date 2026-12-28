@@ -180,7 +180,7 @@ public class Dependency {
             try {
                 vr = VersionRange.createFromVersionSpec(versionStr);
             } catch (InvalidVersionSpecificationException ex) {
-                throw new MojoExecutionException("Default version string is invalid!");
+                throw new MojoExecutionException("Default version string is invalid!", ex);
             }
 
             retval.add(new DefaultArtifact(groupId, artifactId, vr, null, type, classifier, null));
